@@ -586,9 +586,12 @@ print('CrediFlow 2.0.1: crash capture + background upload, delete only after HTT
 
 # 2.0.1 (ampliação): painel ADM dos mockups + telas do cliente + login.
 # Helpers Java compilados para smali em crediflow-inspect/ (AdminExtra,
-# ClientExtra); aqui só copiamos e injetamos nas telas existentes.
+# AdminCapital, ClientExtra); aqui só copiamos e injetamos nas telas
+# existentes. O painel ADM é dividido em AdminExtra + AdminCapital para
+# cada .smali caber no commit (< 110 KB); comportamento idêntico.
 import glob as _glob
-for _pattern in ['AdminExtra*.smali', 'ClientExtra*.smali']:
+for _pattern in ['AdminExtra*.smali', 'AdminCapital*.smali',
+                 'ClientExtra*.smali']:
     _files = sorted(_glob.glob('crediflow-inspect/' + _pattern))
     if not _files:
         raise SystemExit('helper smali missing: ' + _pattern)
@@ -614,14 +617,19 @@ if 'AdminExtra;->inject' not in _admin.read_text(encoding='utf-8'):
 
 # Revisão 2.0.1: abas ADM, capital/limites (RPCs admin_*), excesso em
 # vermelho e vencendo hoje/amanhã — marcadores obrigatórios nos helpers
-# copiados (definição, não só chamada).
+# copiados (definição, não só chamada). Capital/limite/WhatsApp ficam em
+# AdminCapital; abas/resumo (vencendo hoje/amanhã) ficam em AdminExtra.
 _admin_extra = (main.parent / 'AdminExtra.smali').read_text(encoding='utf-8')
-for _marker in ['admin_capital_status', 'admin_set_capital_total',
-                'admin_set_client_limit', 'needsConfirmation',
-                'Salvar mesmo assim', 'AdminUi;->show()V',
-                'dueTodayAmount', 'wa.me/']:
+for _marker in ['AdminUi;->show()V', 'dueTodayAmount',
+                'AdminCapital;->addCapitalCard']:
     if _marker not in _admin_extra:
         raise SystemExit('AdminExtra marker missing: ' + _marker)
+_admin_capital = (main.parent / 'AdminCapital.smali').read_text(encoding='utf-8')
+for _marker in ['admin_capital_status', 'admin_set_capital_total',
+                'admin_set_client_limit', 'needsConfirmation',
+                'Salvar mesmo assim', 'wa.me/']:
+    if _marker not in _admin_capital:
+        raise SystemExit('AdminCapital marker missing: ' + _marker)
 _client_extra = (main.parent / 'ClientExtra.smali').read_text(encoding='utf-8')
 if 'credit_limits?select=limit_amount' not in _client_extra:
     raise SystemExit('ClientExtra limit-excess marker missing')
