@@ -9,14 +9,26 @@
 # instance fields
 .field public final synthetic f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
+.field public final synthetic f$1:Landroid/widget/TextView;
+
+.field public final synthetic f$2:D
+
+.field public final synthetic f$3:D
+
 
 # direct methods
-.method public synthetic constructor <init>(Lbr/com/guerravpn/crediflow/AdminExtra;)V
-    .registers 2
+.method public synthetic constructor <init>(Lbr/com/guerravpn/crediflow/AdminExtra;Landroid/widget/TextView;DD)V
+    .registers 7
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda17;->f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
+
+    iput-object p2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda17;->f$1:Landroid/widget/TextView;
+
+    iput-wide p3, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda17;->f$2:D
+
+    iput-wide p5, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda17;->f$3:D
 
     return-void
 .end method
@@ -24,11 +36,17 @@
 
 # virtual methods
 .method public final run()V
-    .registers 2
+    .registers 7
 
     iget-object v0, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda17;->f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
-    invoke-virtual {v0}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$exportCsv$24$br-com-guerravpn-crediflow-AdminExtra()V
+    iget-object v1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda17;->f$1:Landroid/widget/TextView;
+
+    iget-wide v2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda17;->f$2:D
+
+    iget-wide v4, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda17;->f$3:D
+
+    invoke-virtual/range {v0 .. v5}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$showClientDetail$36$br-com-guerravpn-crediflow-AdminExtra(Landroid/widget/TextView;DD)V
 
     return-void
 .end method
