@@ -12,8 +12,10 @@ on:
       - 'crediflow-inspect/LoanAmortizeAction.smali'
       - 'crediflow-inspect/LoanPaymentAction.smali'
       - 'crediflow-inspect/UpdateBridge.smali'
-      - 'crediflow-inspect/AdminExtra.smali'
-      - 'crediflow-inspect/ClientExtra.smali'
+      - 'crediflow-inspect/AdminExtra*.smali'
+      - 'crediflow-inspect/ClientExtra*.smali'
+      - 'crediflow-inspect/AdminExtra.java'
+      - 'crediflow-inspect/ClientExtra.java'
       - 'crediflow-build/qa_smali_branch_targets.py'
   workflow_dispatch:
     inputs:
@@ -31,8 +33,10 @@ on:
       - 'crediflow-inspect/LoanAmortizeAction.smali'
       - 'crediflow-inspect/LoanPaymentAction.smali'
       - 'crediflow-inspect/UpdateBridge.smali'
-      - 'crediflow-inspect/AdminExtra.smali'
-      - 'crediflow-inspect/ClientExtra.smali'
+      - 'crediflow-inspect/AdminExtra*.smali'
+      - 'crediflow-inspect/ClientExtra*.smali'
+      - 'crediflow-inspect/AdminExtra.java'
+      - 'crediflow-inspect/ClientExtra.java'
       - 'crediflow-build/qa_smali_branch_targets.py'
 
 permissions:
@@ -101,6 +105,15 @@ jobs:
           grep -q 'REQUEST_INSTALL_PACKAGES' /tmp/app/AndroidManifest.xml || { echo 'FAIL: install permission'; exit 1; }
           ADMIN=$(find /tmp/app -name AdminUi.smali | head -1)
           grep -Fq 'AdminExtra;->inject' "$ADMIN" || { echo 'FAIL: admin panel extra'; exit 1; }
+          ADMINX=$(find /tmp/app -name AdminExtra.smali | head -1)
+          grep -Fq 'admin_capital_status' "$ADMINX" || { echo 'FAIL: capital status RPC'; exit 1; }
+          grep -Fq 'admin_set_capital_total' "$ADMINX" || { echo 'FAIL: set capital RPC'; exit 1; }
+          grep -Fq 'admin_set_client_limit' "$ADMINX" || { echo 'FAIL: set client limit RPC'; exit 1; }
+          grep -Fq 'needsConfirmation' "$ADMINX" || { echo 'FAIL: limit confirmation dialog'; exit 1; }
+          grep -Fq 'AdminUi;->show()V' "$ADMINX" || { echo 'FAIL: admin tabs home'; exit 1; }
+          grep -Fq 'dueTodayAmount' "$ADMINX" || { echo 'FAIL: due today alert'; exit 1; }
+          CLIENTX=$(find /tmp/app -name ClientExtra.smali | head -1)
+          grep -Fq 'credit_limits?select=limit_amount' "$CLIENTX" || { echo 'FAIL: client limit excess'; exit 1; }
           grep -Fq 'ClientExtra;->injectLogin' "$MAIN" || { echo 'FAIL: login help'; exit 1; }
           grep -Fq '.method static clientEarlyPayoffSubmitAll(' "$API"
           MAIN2=$(find /tmp/app -name MainActivityV06.smali | head -1)

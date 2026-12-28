@@ -32,6 +32,21 @@ revisão, teste no aparelho, assinatura e upload manual do APK.
   `register_partial_payment` fora, a pedido de Yuri.
 - **Versão consistente:** `versionCode 206` / `versionName 2.0.1`,
   updater `CURRENT=206`, crash report 2.0.1/build 206.
+- **Revisão pré-publicação (pedidos de Yuri):** barra de abas inferior
+  também no ADM (Início, Comprovantes, Clientes, Mais; atual em verde;
+  Início/voltar agora chamam `AdminUi.show()`, não a home do cliente);
+  **capital total** definido pelo admin (`app_config.capital_total` +
+  RPCs `admin_capital_status`/`admin_set_capital_total`/
+  `admin_set_client_limit`, só admin) com verificação ao alterar limite
+  — se passar do capital, diálogo com capital/comprometido/disponível/
+  falta e "Salvar mesmo assim" explícito, sem bloquear de vez;
+  **excesso em vermelho** ("Limite R$ X · pegou R$ Y a mais") na lista/
+  detalhe de clientes do ADM e card na home do cliente, pelo principal
+  comprometido; ideias ADM: vencendo hoje/amanhã e total a receber hoje
+  no resumo (`admin-summary` v2), atalho WhatsApp na fila de
+  comprovantes, em atrasados e no detalhe. Capital nasce não definido
+  (sem teto até Yuri definir no app); teto vale via RPC nova, fluxos
+  legados de limite não passam pela verificação.
 
 ## 2.0.0 (build 205) — OFICIAL
 
