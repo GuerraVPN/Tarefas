@@ -1,20 +1,21 @@
 {
   "app": "CrediFlow",
   "changelog": [
-    "Versão oficial 2.0.0",
-    "Fórmula de quitação antecipada corrigida (sem taxa duplicada, desconto dos dias)",
-    "Pagar todos em um Pix e um comprovante só",
-    "Botão Pagar verde no vencimento",
-    "Calcular saldo mostra o saldo restante",
-    "Correções de fechamento do app"
+    "Versão 2.1.0 — aplicativo refeito do zero",
+    "Notificações de solicitação, comprovante e vencimento",
+    "Histórico de pagamentos do cliente",
+    "Relatório do mês e Quem cobrar no painel ADM",
+    "Foto de perfil, logo nova e tema claro/escuro",
+    "Simular sem erro de limite; erro só ao solicitar",
+    "Atualização dentro do app com barrinha de progresso"
   ],
   "channel": "beta",
-  "downloadUrl": "https://raw.githubusercontent.com/GuerraVPN/Tarefas/app/releases/downloads/CrediFlow-v2.0.0-build205.apk",
+  "downloadUrl": "https://raw.githubusercontent.com/GuerraVPN/Tarefas/app/releases/downloads/CrediFlow%202.1.0.apk",
   "mandatory": false,
   "minimumSupportedVersionCode": 190,
   "published": true,
-  "sha256": "33b244f3e0c295ac51d5a4f5b9f6956b4e51d153d14c28d0ab30467958fa6f1a",
-  "size": 82674,
-  "versionCode": 205,
-  "versionName": "2.0.0"
+  "sha256": "cc6e2385d20781826ab6f8020b66269eba2a7099b1372b230da4477e80e82bf7",
+  "size": 98799,
+  "versionCode": 210,
+  "versionName": "2.1.0"
 }
