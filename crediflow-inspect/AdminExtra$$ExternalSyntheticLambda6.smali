@@ -9,30 +9,26 @@
 # instance fields
 .field public final synthetic f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
-.field public final synthetic f$1:Lorg/json/JSONObject;
+.field public final synthetic f$1:[Lorg/json/JSONArray;
 
-.field public final synthetic f$2:D
+.field public final synthetic f$2:Ljava/lang/Runnable;
 
-.field public final synthetic f$3:Z
-
-.field public final synthetic f$4:Landroid/widget/EditText;
+.field public final synthetic f$3:Landroid/widget/TextView;
 
 
 # direct methods
-.method public synthetic constructor <init>(Lbr/com/guerravpn/crediflow/AdminExtra;Lorg/json/JSONObject;DZLandroid/widget/EditText;)V
-    .registers 7
+.method public synthetic constructor <init>(Lbr/com/guerravpn/crediflow/AdminExtra;[Lorg/json/JSONArray;Ljava/lang/Runnable;Landroid/widget/TextView;)V
+    .registers 5
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
-    iput-object p2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$1:Lorg/json/JSONObject;
+    iput-object p2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$1:[Lorg/json/JSONArray;
 
-    iput-wide p3, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$2:D
+    iput-object p3, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$2:Ljava/lang/Runnable;
 
-    iput-boolean p5, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$3:Z
-
-    iput-object p6, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$4:Landroid/widget/EditText;
+    iput-object p4, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$3:Landroid/widget/TextView;
 
     return-void
 .end method
@@ -40,19 +36,17 @@
 
 # virtual methods
 .method public final run()V
-    .registers 7
+    .registers 5
 
     iget-object v0, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
-    iget-object v1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$1:Lorg/json/JSONObject;
+    iget-object v1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$1:[Lorg/json/JSONArray;
 
-    iget-wide v2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$2:D
+    iget-object v2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$2:Ljava/lang/Runnable;
 
-    iget-boolean v4, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$3:Z
+    iget-object v3, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$3:Landroid/widget/TextView;
 
-    iget-object v5, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda6;->f$4:Landroid/widget/EditText;
-
-    invoke-virtual/range {v0 .. v5}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$saveClientLimit$43$br-com-guerravpn-crediflow-AdminExtra(Lorg/json/JSONObject;DZLandroid/widget/EditText;)V
+    invoke-virtual {v0, v1, v2, v3}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$showClients$23$br-com-guerravpn-crediflow-AdminExtra([Lorg/json/JSONArray;Ljava/lang/Runnable;Landroid/widget/TextView;)V
 
     return-void
 .end method

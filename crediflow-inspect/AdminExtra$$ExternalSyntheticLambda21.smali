@@ -28,7 +28,7 @@
 
     iget-object v0, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda21;->f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
-    invoke-virtual {v0, p1}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$injectInto$2$br-com-guerravpn-crediflow-AdminExtra(Landroid/view/View;)V
+    invoke-virtual {v0, p1}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$showMore$9$br-com-guerravpn-crediflow-AdminExtra(Landroid/view/View;)V
 
     return-void
 .end method

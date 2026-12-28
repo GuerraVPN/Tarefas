@@ -34,7 +34,7 @@
 
     iget-object v1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda13;->f$1:Ljava/util/List;
 
-    invoke-virtual {v0, v1}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$confirmGroup$26$br-com-guerravpn-crediflow-AdminExtra(Ljava/util/List;)V
+    invoke-virtual {v0, v1}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$confirmGroup$18$br-com-guerravpn-crediflow-AdminExtra(Ljava/util/List;)V
 
     return-void
 .end method

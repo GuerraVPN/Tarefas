@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 661
+    .line 452
     iput-object p1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$1;->this$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
     iput-object p2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$1;->val$render:Ljava/lang/Runnable;
@@ -47,21 +47,19 @@
 .method public afterTextChanged(Landroid/text/Editable;)V
     .registers 2
 
-    .line 664
     return-void
 .end method
 
 .method public beforeTextChanged(Ljava/lang/CharSequence;III)V
     .registers 5
 
-    .line 662
     return-void
 .end method
 
 .method public onTextChanged(Ljava/lang/CharSequence;III)V
     .registers 5
 
-    .line 663
+    .line 454
     iget-object p1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$1;->val$render:Ljava/lang/Runnable;
 
     invoke-interface {p1}, Ljava/lang/Runnable;->run()V

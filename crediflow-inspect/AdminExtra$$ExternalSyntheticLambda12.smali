@@ -28,7 +28,7 @@
 
     iget-object v0, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda12;->f$0:Landroid/widget/TextView;
 
-    invoke-static {v0}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$showClients$30(Landroid/widget/TextView;)V
+    invoke-static {v0}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$showClients$22(Landroid/widget/TextView;)V
 
     return-void
 .end method

@@ -1,15 +1,11 @@
 package br.com.guerravpn.crediflow;
 
 import android.app.AlertDialog;
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.net.Uri;
-import android.text.InputType;
-import android.view.Gravity;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.View;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -20,16 +16,13 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.TimeZone;
 
 /**
  * 2.0.1: painel ADM no visual dos mockups aprovados (azul escuro/verde) e
@@ -38,27 +31,29 @@ import java.util.TimeZone;
  * comprovante com "Confirmar todos", clientes com busca/filtros, detalhe e
  * histórico do cliente, crash reports, exportar CSV e datas/valores pt-BR.
  *
- * Fonte compilada para smali (AdminExtra*.smali nesta pasta); o patch copia
- * os .smali para o APK e injeta inject() na tela inicial do AdminUi.
- * Não editar os .smali à mão.
+ * Dividido em duas classes no mesmo pacote, sem mudar comportamento, para
+ * cada .smali caber no commit: AdminExtra (abas, resumo, comprovantes e
+ * lista de clientes) e AdminCapital (capital total, limite do cliente,
+ * excesso em vermelho, WhatsApp, detalhe/histórico do cliente, crash
+ * reports, CSV e utilidades pt-BR compartilhadas).
+ *
+ * Fonte compilada para smali (AdminExtra*.smali e AdminCapital*.smali
+ * nesta pasta); o patch copia os .smali para o APK e injeta inject() na
+ * tela inicial do AdminUi. Não editar os .smali à mão.
  */
 public class AdminExtra {
     private static final int NAVY = Color.rgb(6, 20, 38);
-    private static final int CARD = Color.rgb(16, 41, 69);
     private static final int GREEN = Color.rgb(88, 214, 141);
-    private static final int BLUE = Color.rgb(35, 135, 255);
     private static final int MUTED = Color.rgb(169, 184, 205);
-    private static final int AMBER = Color.rgb(255, 209, 102);
-    private static final int RED = Color.rgb(255, 155, 170);
-    private static final int RED_STRONG = Color.rgb(255, 70, 70);
-    private static final Locale PT = new Locale("pt", "BR");
 
     private final MainActivityV06 act;
     private final Ui ui;
+    private final AdminCapital capital;
 
     private AdminExtra(MainActivityV06 act) {
         this.act = act;
         this.ui = act.u != null ? act.u : new Ui(act);
+        this.capital = new AdminCapital(act, ui, this);
     }
 
     /** Chamado pelo patch na tela inicial do Admin, após o card de resumo. */
@@ -77,14 +72,14 @@ public class AdminExtra {
         root.addView(card);
         loadSummary(card, loading);
 
-        addCapitalCard(root);
+        capital.addCapitalCard(root);
 
         LinearLayout actions = ui.card();
         ui.cardTitle(actions, "Clientes e conferência");
         actions.addView(ui.primary("Clientes", v -> showClients()));
         actions.addView(ui.outline("Comprovantes pendentes", v -> showPendingProofs()));
-        actions.addView(ui.outline("Relatórios de erro do app", v -> showCrashReports()));
-        actions.addView(ui.outline("Exportar relatório CSV", v -> exportCsv()));
+        actions.addView(ui.outline("Relatórios de erro do app", v -> capital.showCrashReports()));
+        actions.addView(ui.outline("Exportar relatório CSV", v -> capital.exportCsv()));
         root.addView(actions);
         // Barra de abas no fim da home: post roda depois que o AdminUi
         // terminou de montar as seções dele abaixo do inject.
@@ -143,198 +138,14 @@ public class AdminExtra {
     private void showMore() {
         LinearLayout page = page("ADMINISTRAÇÃO", "Mais",
                 "Capital total, relatórios e exportação.", "Mais");
-        addCapitalCard(page);
+        capital.addCapitalCard(page);
         LinearLayout actions = ui.card();
         ui.cardTitle(actions, "Relatórios e conferência");
-        actions.addView(ui.outline("Relatórios de erro do app", v -> showCrashReports()));
-        actions.addView(ui.outline("Exportar relatório CSV", v -> exportCsv()));
+        actions.addView(ui.outline("Relatórios de erro do app", v -> capital.showCrashReports()));
+        actions.addView(ui.outline("Exportar relatório CSV", v -> capital.exportCsv()));
         actions.addView(ui.outline("Comprovantes pendentes", v -> showPendingProofs()));
         actions.addView(ui.outline("Clientes", v -> showClients()));
         page.addView(actions);
-    }
-
-    // ---------- capital total / limites (RPCs admin_*) ----------
-
-    private void addCapitalCard(LinearLayout root) {
-        LinearLayout card = ui.card();
-        ui.cardTitle(card, "Capital total");
-        final TextView status = ui.body(card, "Carregando capital...");
-        final EditText input = ui.input("Capital total para emprestar (R$)",
-                InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        card.addView(input);
-        card.addView(ui.primary("Salvar capital", v -> saveCapital(input, status, false)));
-        card.addView(ui.outline("Limpar capital", v -> saveCapital(input, status, true)));
-        root.addView(card);
-        loadCapital(status, input);
-    }
-
-    private void loadCapital(final TextView status, final EditText input) {
-        new Thread(() -> {
-            try {
-                JSONObject o = rpcObject("/rest/v1/rpc/admin_capital_status", new JSONObject());
-                final String text = capitalText(o);
-                final boolean hasCapital = o.has("capitalTotal") && !o.isNull("capitalTotal");
-                final double capital = hasCapital ? o.optDouble("capitalTotal", 0) : 0;
-                act.runOnUiThread(() -> {
-                    status.setText(text);
-                    if (hasCapital && input.getText().toString().trim().isEmpty()) {
-                        input.setText(plainMoney(capital));
-                    }
-                });
-            } catch (Exception e) {
-                act.runOnUiThread(() -> status.setText(
-                        "Não foi possível carregar o capital agora. "
-                                + "Verifique a internet e tente de novo."));
-            }
-        }).start();
-    }
-
-    private String capitalText(JSONObject o) {
-        StringBuilder sb = new StringBuilder();
-        if (!o.has("capitalTotal") || o.isNull("capitalTotal")) {
-            sb.append("Capital total ainda não definido. Defina abaixo quanto você "
-                    + "tem para emprestar e o app avisa quando os limites passarem disso.\n");
-        } else {
-            sb.append("Capital total: ").append(money(o.optDouble("capitalTotal", 0))).append("\n");
-            sb.append("Disponível para novos limites: ")
-                    .append(moneyOrDash(o, "availableForLimits")).append("\n");
-        }
-        sb.append("Comprometido em limites: ").append(moneyOrDash(o, "committedLimits"));
-        if (o.has("activeLimitCount") && !o.isNull("activeLimitCount")) {
-            sb.append(" (").append(o.optInt("activeLimitCount", 0)).append(" cliente(s))");
-        }
-        sb.append("\nPrincipal em aberto: ").append(moneyOrDash(o, "openPrincipal"));
-        return sb.toString();
-    }
-
-    private void saveCapital(final EditText input, final TextView status, final boolean clear) {
-        final Double amount;
-        if (clear) {
-            amount = null;
-        } else {
-            try {
-                amount = parseMoneyInput(input.getText().toString());
-            } catch (Exception e) {
-                Toast.makeText(act, "Digite o capital total, ex.: 5.000,00. "
-                        + "Para apagar, use Limpar capital.", Toast.LENGTH_LONG).show();
-                return;
-            }
-        }
-        status.setText("Salvando capital...");
-        new Thread(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("p_amount", amount == null ? JSONObject.NULL : amount);
-                JSONObject o = rpcObject("/rest/v1/rpc/admin_set_capital_total", body);
-                final String text = capitalText(o);
-                act.runOnUiThread(() -> {
-                    status.setText(text);
-                    if (clear) input.setText("");
-                    Toast.makeText(act, clear ? "Capital total limpo."
-                            : "Capital total salvo.", Toast.LENGTH_SHORT).show();
-                });
-            } catch (Exception e) {
-                act.runOnUiThread(() -> {
-                    status.setText("Não foi possível salvar o capital agora. "
-                            + "Verifique a internet e tente de novo.");
-                    Toast.makeText(act, "Não foi possível salvar o capital.",
-                            Toast.LENGTH_LONG).show();
-                });
-            }
-        }).start();
-    }
-
-    private JSONObject rpcObject(String path, JSONObject body) throws Exception {
-        Api.Resp resp = Api.post(path, body, act.accessToken);
-        if (resp == null || !resp.ok()) {
-            throw new Exception(resp != null ? resp.errorMessage() : "sem resposta");
-        }
-        JSONObject o = null;
-        try {
-            o = resp.object();
-        } catch (Exception ignored) {
-        }
-        if (o == null) {
-            JSONArray a = resp.array();
-            if (a != null && a.length() > 0) o = a.optJSONObject(0);
-        }
-        if (o == null) throw new Exception("resposta vazia");
-        return o;
-    }
-
-    private static String moneyOrDash(JSONObject o, String key) {
-        return o.has(key) && !o.isNull(key) ? money(o.optDouble(key, 0)) : "—";
-    }
-
-    /** Aceita "5.000,00", "5000,00", "5000.00" e "R$ 5000". */
-    static double parseMoneyInput(String raw) throws Exception {
-        if (raw == null) throw new Exception("vazio");
-        String t = raw.trim().replace("R$", "").replace(" ", "");
-        if (t.isEmpty()) throw new Exception("vazio");
-        if (t.contains(",")) {
-            t = t.replace(".", "").replace(",", ".");
-        } else if (t.matches("[0-9]{1,3}(\\.[0-9]{3})+")) {
-            t = t.replace(".", ""); // "5.000" = cinco mil, sem centavos
-        }
-        double value = Double.parseDouble(t);
-        if (value < 0 || Double.isNaN(value) || Double.isInfinite(value)) {
-            throw new Exception("valor inválido");
-        }
-        return value;
-    }
-
-    private static String plainMoney(double value) {
-        return String.format(PT, "%.2f", value);
-    }
-
-    /** Linha vermelha forte de excesso: comprometido (principal) acima do limite. */
-    private TextView excessView(LinearLayout parent, double limit, double committed) {
-        TextView view = new TextView(act);
-        view.setTextColor(RED_STRONG);
-        view.setTextSize(16);
-        view.setTypeface(null, Typeface.BOLD);
-        int pad = Math.round(6 * act.getResources().getDisplayMetrics().density);
-        view.setPadding(0, pad, 0, pad);
-        updateExcess(view, limit, committed);
-        parent.addView(view);
-        return view;
-    }
-
-    private void updateExcess(TextView view, double limit, double committed) {
-        if (committed > limit + 0.005) {
-            view.setText("Limite " + money(limit) + " · pegou "
-                    + money(committed - limit) + " a mais (comprometido "
-                    + money(committed) + ")");
-            view.setVisibility(View.VISIBLE);
-        } else {
-            view.setText("");
-            view.setVisibility(View.GONE);
-        }
-    }
-
-    private static String whatsAppNumber(String phone) {
-        if (phone == null) return "";
-        String digits = phone.replaceAll("[^0-9]", "");
-        if (digits.length() == 10 || digits.length() == 11) digits = "55" + digits;
-        return digits.length() >= 12 ? digits : "";
-    }
-
-    private void openWhatsApp(String phone, String message) {
-        String number = whatsAppNumber(phone);
-        if (number.isEmpty()) {
-            Toast.makeText(act, "Telefone do cliente não disponível.",
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
-        try {
-            String url = "https://wa.me/" + number
-                    + (message == null || message.isEmpty() ? ""
-                    : "?text=" + Uri.encode(message));
-            act.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch (Exception e) {
-            Toast.makeText(act, "Não foi possível abrir o WhatsApp.",
-                    Toast.LENGTH_LONG).show();
-        }
     }
 
     // ---------- item 5: resumo financeiro ----------
@@ -355,7 +166,7 @@ public class AdminExtra {
                             pending != null ? pending.optInt("count", -1) : -1,
                             pending != null ? pending.optDouble("amount", -1) : -1);
                     if (o.has("dueTodayAmount") || o.has("dueTomorrowAmount")) {
-                        text += "\n" + dueText(o.optDouble("dueTodayAmount", 0),
+                        text += "\n" + AdminCapital.dueText(o.optDouble("dueTodayAmount", 0),
                                 o.optInt("dueTodayCount", 0),
                                 o.optDouble("dueTomorrowAmount", 0),
                                 o.optInt("dueTomorrowCount", 0));
@@ -367,10 +178,10 @@ public class AdminExtra {
                         }
                     }
                     if (o.has("capitalTotal") && !o.isNull("capitalTotal")) {
-                        text += "\nCapital total: " + money(o.optDouble("capitalTotal", 0))
+                        text += "\nCapital total: " + AdminCapital.money(o.optDouble("capitalTotal", 0))
                                 + " · comprometido em limites: "
-                                + moneyOrDash(o, "committedLimits")
-                                + " · disponível: " + moneyOrDash(o, "availableForLimits");
+                                + AdminCapital.moneyOrDash(o, "committedLimits")
+                                + " · disponível: " + AdminCapital.moneyOrDash(o, "availableForLimits");
                     }
                 } else {
                     text = summaryLocal();
@@ -390,39 +201,19 @@ public class AdminExtra {
     private String summaryText(double receivable, double due7, double overdue,
                                double receivedMonth, int pendingCount, double pendingAmount) {
         StringBuilder sb = new StringBuilder();
-        if (receivable >= 0) sb.append("A receber: ").append(money(receivable)).append("\n");
-        if (due7 >= 0) sb.append("Vencendo em 7 dias: ").append(money(due7)).append("\n");
-        if (overdue >= 0) sb.append("Atrasado: ").append(money(overdue)).append("\n");
-        if (receivedMonth >= 0) sb.append("Recebido no mês: ").append(money(receivedMonth)).append("\n");
+        if (receivable >= 0) sb.append("A receber: ").append(AdminCapital.money(receivable)).append("\n");
+        if (due7 >= 0) sb.append("Vencendo em 7 dias: ").append(AdminCapital.money(due7)).append("\n");
+        if (overdue >= 0) sb.append("Atrasado: ").append(AdminCapital.money(overdue)).append("\n");
+        if (receivedMonth >= 0) sb.append("Recebido no mês: ").append(AdminCapital.money(receivedMonth)).append("\n");
         if (pendingCount >= 0) {
             sb.append("Comprovantes pendentes: ").append(pendingCount);
-            if (pendingAmount >= 0) sb.append(" · ").append(money(pendingAmount));
+            if (pendingAmount >= 0) sb.append(" · ").append(AdminCapital.money(pendingAmount));
         }
         return sb.toString().trim();
     }
 
-    private String dueText(double todayAmount, int todayCount,
-                           double tomorrowAmount, int tomorrowCount) {
-        StringBuilder sb = new StringBuilder();
-        if (todayCount > 0) {
-            sb.append("⚠ Vencendo hoje: ").append(todayCount)
-                    .append(" empréstimo(s) · ").append(money(todayAmount))
-                    .append(" a receber hoje");
-        } else {
-            sb.append("Vencendo hoje: nenhum");
-        }
-        sb.append("\n");
-        if (tomorrowCount > 0) {
-            sb.append("Vencendo amanhã: ").append(tomorrowCount)
-                    .append(" empréstimo(s) · ").append(money(tomorrowAmount));
-        } else {
-            sb.append("Vencendo amanhã: nenhum");
-        }
-        return sb.toString();
-    }
-
     private String dueLocalText() throws Exception {
-        JSONArray loans = getArray("/rest/v1/loans?select=total_amount,status,"
+        JSONArray loans = capital.getArray("/rest/v1/loans?select=total_amount,status,"
                 + "first_due_date&limit=1000");
         String today = dateKey(0);
         String tomorrow = dateKey(1);
@@ -444,7 +235,7 @@ public class AdminExtra {
                 tomorrowCount++;
             }
         }
-        return dueText(todayAmount, todayCount, tomorrowAmount, tomorrowCount);
+        return AdminCapital.dueText(todayAmount, todayCount, tomorrowAmount, tomorrowCount);
     }
 
     private static String dateKey(int offsetDays) {
@@ -454,7 +245,7 @@ public class AdminExtra {
     }
 
     private String summaryLocal() throws Exception {
-        JSONArray loans = getArray("/rest/v1/loans?select=id,total_amount,principal,status,"
+        JSONArray loans = capital.getArray("/rest/v1/loans?select=id,total_amount,principal,status,"
                 + "first_due_date,settlement_amount&limit=1000");
         double receivable = 0;
         double due7 = 0;
@@ -482,21 +273,21 @@ public class AdminExtra {
                 tomorrowAmount += total;
                 tomorrowCount++;
             }
-            long due = parseDate(loan.optString("first_due_date"));
-            if ("late".equals(status) || (due > 0 && due < startOfToday())) {
+            long due = AdminCapital.parseDate(loan.optString("first_due_date"));
+            if ("late".equals(status) || (due > 0 && due < AdminCapital.startOfToday())) {
                 overdue += total;
             } else if (due > 0 && due <= week) {
                 due7 += total;
             }
         }
-        JSONArray early = getArray("/rest/v1/early_payment_requests?select=payoff_amount,status"
+        JSONArray early = capital.getArray("/rest/v1/early_payment_requests?select=payoff_amount,status"
                 + "&status=eq.pending&limit=500");
         double pendingAmount = 0;
         for (int i = 0; i < early.length(); i++) {
             pendingAmount += early.getJSONObject(i).optDouble("payoff_amount", 0);
         }
         return summaryText(receivable, due7, overdue, -1, early.length(), pendingAmount)
-                + "\n" + dueText(todayAmount, todayCount, tomorrowAmount, tomorrowCount);
+                + "\n" + AdminCapital.dueText(todayAmount, todayCount, tomorrowAmount, tomorrowCount);
     }
 
     // ---------- itens 3 e 6: comprovantes pendentes agrupados ----------
@@ -515,7 +306,7 @@ public class AdminExtra {
                 JSONArray items = resp != null && resp.ok() && resp.object() != null
                         ? resp.object().optJSONArray("items") : null;
                 if (items == null) {
-                    items = getArray("/rest/v1/early_payment_requests?select=id,loan_id,user_id,"
+                    items = capital.getArray("/rest/v1/early_payment_requests?select=id,loan_id,user_id,"
                             + "payoff_amount,payment_type,status,proof_path,submitted_at,created_at"
                             + "&status=eq.pending&order=created_at.asc&limit=500");
                 }
@@ -546,7 +337,7 @@ public class AdminExtra {
             status.setText("Nenhum comprovante pendente. Tudo conferido.");
             return;
         }
-        status.setText(count + " comprovante(s) pendente(s) · total " + money(total));
+        status.setText(count + " comprovante(s) pendente(s) · total " + AdminCapital.money(total));
         for (List<JSONObject> group : groups.values()) {
             double groupTotal = 0;
             String oldest = "";
@@ -566,11 +357,11 @@ public class AdminExtra {
                     ? "Pagar todos · " + group.size() + " empréstimos"
                     : "Comprovante pendente");
             ui.body(card, (clientName.isEmpty() ? "" : clientName + "\n")
-                    + "Total: " + money(groupTotal) + "\nEnviado " + waitText(oldest)
-                    + " · " + dateTime(oldest));
-            if (!whatsAppNumber(clientPhone).isEmpty()) {
+                    + "Total: " + AdminCapital.money(groupTotal) + "\nEnviado " + AdminCapital.waitText(oldest)
+                    + " · " + AdminCapital.dateTime(oldest));
+            if (!AdminCapital.whatsAppNumber(clientPhone).isEmpty()) {
                 final String phone = clientPhone;
-                card.addView(ui.outline("WhatsApp do cliente", v -> openWhatsApp(phone,
+                card.addView(ui.outline("WhatsApp do cliente", v -> capital.openWhatsApp(phone,
                         "Olá! Recebi seu comprovante no CrediFlow e já vou conferir.")));
             }
             final List<JSONObject> confirmGroup = group;
@@ -584,7 +375,7 @@ public class AdminExtra {
     private void confirmGroup(final List<JSONObject> group, double total) {
         new AlertDialog.Builder(act)
                 .setTitle(group.size() > 1 ? "Confirmar todos?" : "Confirmar pagamento?")
-                .setMessage("Confirme somente se o Pix de " + money(total)
+                .setMessage("Confirme somente se o Pix de " + AdminCapital.money(total)
                         + " e o comprovante estiverem corretos. "
                         + (group.size() > 1
                         ? group.size() + " empréstimos serão quitados de uma vez."
@@ -633,7 +424,7 @@ public class AdminExtra {
                 .show();
     }
 
-    // ---------- itens 7 e 8: clientes, busca/filtro, detalhe/histórico ----------
+    // ---------- itens 7 e 8: clientes, busca/filtro (detalhe em AdminCapital) ----------
 
     private void showClients() {
         LinearLayout page = page("CLIENTES", "Clientes",
@@ -653,7 +444,7 @@ public class AdminExtra {
                 search.getText().toString(), filter[0]);
         for (String name : new String[]{"Todos", "Ativos", "Pendentes", "Atrasados"}) {
             Button chip = ui.outline(name, v -> {
-                filter[0] = name.toLowerCase(PT);
+                filter[0] = name.toLowerCase(AdminCapital.PT);
                 render.run();
             });
             chips.addView(chip);
@@ -665,10 +456,10 @@ public class AdminExtra {
         });
         new Thread(() -> {
             try {
-                JSONArray apps = getArray("/rest/v1/credit_applications?select=id,user_id,status,"
+                JSONArray apps = capital.getArray("/rest/v1/credit_applications?select=id,user_id,status,"
                         + "email,full_name,phone,approved_limit,created_at"
                         + "&order=created_at.desc&limit=500");
-                JSONArray loans = getArray("/rest/v1/loans?select=id,user_id,principal,"
+                JSONArray loans = capital.getArray("/rest/v1/loans?select=id,user_id,principal,"
                         + "total_amount,status,first_due_date&limit=1000");
                 Map<String, double[]> byUser = new LinkedHashMap<>();
                 for (int i = 0; i < loans.length(); i++) {
@@ -703,7 +494,7 @@ public class AdminExtra {
     private void renderClients(LinearLayout list, TextView status, JSONArray apps,
                                String query, String filter) {
         list.removeAllViews();
-        String q = query == null ? "" : query.trim().toLowerCase(PT);
+        String q = query == null ? "" : query.trim().toLowerCase(AdminCapital.PT);
         int shown = 0;
         double openTotal = 0;
         for (int i = 0; i < apps.length(); i++) {
@@ -714,7 +505,7 @@ public class AdminExtra {
             String email = app.optString("email");
             String st = app.optString("status");
             boolean late = app.optBoolean("_late");
-            if (!q.isEmpty() && !(name + " " + phone + " " + email).toLowerCase(PT).contains(q)) continue;
+            if (!q.isEmpty() && !(name + " " + phone + " " + email).toLowerCase(AdminCapital.PT).contains(q)) continue;
             if ("ativos".equals(filter) && !"approved".equals(st) && !"active".equals(st)) continue;
             if ("pendentes".equals(filter) && ("approved".equals(st) || "active".equals(st))) continue;
             if ("atrasados".equals(filter) && !late) continue;
@@ -726,249 +517,27 @@ public class AdminExtra {
             double committed = app.optDouble("_principal", 0);
             boolean excess = committed > limit + 0.005;
             ui.body(card, (phone.isEmpty() ? email : phone)
-                    + (excess ? "" : "\nLimite: " + money(limit))
-                    + "\nEm aberto: " + money(app.optDouble("_open", 0))
-                    + "\nSituação: " + (late ? "Atrasado" : statusPt(st)));
-            if (excess) excessView(card, limit, committed);
+                    + (excess ? "" : "\nLimite: " + AdminCapital.money(limit))
+                    + "\nEm aberto: " + AdminCapital.money(app.optDouble("_open", 0))
+                    + "\nSituação: " + (late ? "Atrasado" : AdminCapital.statusPt(st)));
+            if (excess) capital.excessView(card, limit, committed);
             final JSONObject client = app;
-            if (late && !whatsAppNumber(phone).isEmpty()) {
+            if (late && !AdminCapital.whatsAppNumber(phone).isEmpty()) {
                 final String clientPhone = phone;
-                card.addView(ui.outline("WhatsApp do cliente", v -> openWhatsApp(clientPhone,
+                card.addView(ui.outline("WhatsApp do cliente", v -> capital.openWhatsApp(clientPhone,
                         "Olá! Seu empréstimo no CrediFlow está vencido. "
                                 + "Consegue regularizar hoje?")));
             }
-            card.addView(ui.outline("Ver detalhe e histórico", v -> showClientDetail(client)));
+            card.addView(ui.outline("Ver detalhe e histórico", v -> capital.showClientDetail(client)));
             list.addView(card);
         }
         status.setText(shown == 0 ? "Nenhum cliente encontrado."
-                : shown + " cliente(s) · " + money(openTotal) + " em aberto");
-    }
-
-    private void showClientDetail(final JSONObject client) {
-        String name = client.optString("full_name", "Cliente");
-        LinearLayout page = page("CLIENTE", name,
-                client.optString("phone") + " · " + client.optString("email"), "Clientes");
-        LinearLayout card = ui.card();
-        ui.cardTitle(card, "Resumo");
-        double limit = client.optDouble("approved_limit", 0);
-        double committed = client.optDouble("_principal", 0);
-        boolean excess = committed > limit + 0.005;
-        ui.body(card, (excess ? "" : "Limite: " + money(limit) + "\n")
-                + "Em aberto: " + money(client.optDouble("_open", 0))
-                + "\nSituação: " + (client.optBoolean("_late") ? "Atrasado"
-                : statusPt(client.optString("status"))));
-        final TextView excessText = excessView(card, limit, committed);
-        if (!whatsAppNumber(client.optString("phone")).isEmpty()) {
-            final String phone = client.optString("phone");
-            card.addView(ui.outline("WhatsApp do cliente",
-                    v -> openWhatsApp(phone, "Olá! Aqui é do CrediFlow.")));
-        }
-        page.addView(card);
-
-        LinearLayout limitCard = ui.card();
-        ui.cardTitle(limitCard, "Alterar limite");
-        ui.body(limitCard, "O app confere o capital total antes de salvar "
-                + "e avisa se passar.");
-        final EditText limitInput = ui.input("Novo limite (R$)",
-                InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        limitInput.setText(plainMoney(limit));
-        limitCard.addView(limitInput);
-        limitCard.addView(ui.primary("Salvar limite",
-                v -> saveClientLimit(client, limitInput, false)));
-        page.addView(limitCard);
-        final TextView status = ui.body(page, "Carregando histórico...");
-        final LinearLayout list = new LinearLayout(act);
-        list.setOrientation(LinearLayout.VERTICAL);
-        page.addView(list);
-        String userId = client.optString("user_id");
-        new Thread(() -> {
-            StringBuilder sb = new StringBuilder();
-            try {
-                JSONArray loans = getArray("/rest/v1/loans?select=id,principal,total_amount,status,"
-                        + "requested_at,first_due_date&user_id=eq." + userId
-                        + "&order=requested_at.desc&limit=100");
-                double committedNow = 0;
-                for (int i = 0; i < loans.length(); i++) {
-                    JSONObject loan = loans.getJSONObject(i);
-                    String st = loan.optString("status");
-                    if ("active".equals(st) || "late".equals(st)) {
-                        committedNow += loan.optDouble("principal", 0);
-                    }
-                }
-                try {
-                    client.put("_principal", committedNow);
-                } catch (Exception ignored) {
-                }
-                final double committedFinal = committedNow;
-                final double limitFinal = client.optDouble("approved_limit", 0);
-                act.runOnUiThread(() -> updateExcess(excessText, limitFinal, committedFinal));
-                sb.append("Empréstimos\n");
-                if (loans.length() == 0) sb.append("Nenhum empréstimo.\n");
-                for (int i = 0; i < loans.length(); i++) {
-                    JSONObject loan = loans.getJSONObject(i);
-                    sb.append("• ").append(dateTime(loan.optString("requested_at")))
-                            .append(" · ").append(money(loan.optDouble("total_amount", 0)))
-                            .append(" · ").append(statusPt(loan.optString("status")))
-                            .append(" · vence ").append(dateOnly(loan.optString("first_due_date")))
-                            .append("\n");
-                }
-                JSONArray payments = getArray("/rest/v1/early_payment_requests?select=payoff_amount,"
-                        + "payment_type,status,submitted_at,created_at&user_id=eq." + userId
-                        + "&order=created_at.desc&limit=100");
-                sb.append("\nPagamentos antecipados\n");
-                if (payments.length() == 0) sb.append("Nenhum pagamento antecipado.\n");
-                for (int i = 0; i < payments.length(); i++) {
-                    JSONObject pay = payments.getJSONObject(i);
-                    sb.append("• ").append(dateTime(pay.optString("submitted_at",
-                                    pay.optString("created_at"))))
-                            .append(" · ").append(money(pay.optDouble("payoff_amount", 0)))
-                            .append(" · ").append(statusPt(pay.optString("status"))).append("\n");
-                }
-            } catch (Exception e) {
-                sb.append("Não foi possível carregar o histórico completo.");
-            }
-            final String text = sb.toString();
-            act.runOnUiThread(() -> status.setText(text));
-        }).start();
-    }
-
-    private void saveClientLimit(final JSONObject client, final EditText input,
-                                 final boolean force) {
-        final double newLimit;
-        try {
-            newLimit = parseMoneyInput(input.getText().toString());
-        } catch (Exception e) {
-            Toast.makeText(act, "Digite o novo limite, ex.: 500,00.",
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
-        Toast.makeText(act, "Salvando limite...", Toast.LENGTH_SHORT).show();
-        new Thread(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("p_application_id", client.optString("id"));
-                body.put("p_limit", newLimit);
-                body.put("p_force", force);
-                JSONObject o = rpcObject("/rest/v1/rpc/admin_set_client_limit", body);
-                if (o.optBoolean("needsConfirmation", false) && !force) {
-                    // NÃO salvou: passa do capital. Pergunta antes de forçar.
-                    final String message = "Esse limite passa do capital total.\n\n"
-                            + "Capital total: " + moneyOrDash(o, "capitalTotal") + "\n"
-                            + "Já comprometido em limites: "
-                            + moneyOrDash(o, "committedLimits") + "\n"
-                            + "Disponível para novos limites: "
-                            + moneyOrDash(o, "availableForLimits") + "\n"
-                            + "Falta: " + moneyOrDash(o, "shortfall") + "\n\n"
-                            + "Novo limite: " + money(o.optDouble("newLimit", newLimit))
-                            + " (antes: " + moneyOrDash(o, "previousLimit") + ")\n\n"
-                            + "Salvar mesmo assim?";
-                    act.runOnUiThread(() -> new AlertDialog.Builder(act)
-                            .setTitle("Passa do capital")
-                            .setMessage(message)
-                            .setNegativeButton("Cancelar", null)
-                            .setPositiveButton("Salvar mesmo assim",
-                                    (dialog, which) -> saveClientLimit(client, input, true))
-                            .show());
-                    return;
-                }
-                if (!o.optBoolean("ok", true)) {
-                    throw new Exception("limite não salvo");
-                }
-                final double saved = o.has("newLimit") && !o.isNull("newLimit")
-                        ? o.optDouble("newLimit", newLimit) : newLimit;
-                act.runOnUiThread(() -> {
-                    try {
-                        client.put("approved_limit", saved);
-                    } catch (Exception ignored) {
-                    }
-                    Toast.makeText(act, "Limite salvo: " + money(saved),
-                            Toast.LENGTH_SHORT).show();
-                    showClientDetail(client);
-                });
-            } catch (Exception e) {
-                act.runOnUiThread(() -> Toast.makeText(act,
-                        "Não foi possível salvar o limite agora. "
-                                + "Verifique a internet e tente de novo.",
-                        Toast.LENGTH_LONG).show());
-            }
-        }).start();
-    }
-
-    // ---------- item 10: crash reports ----------
-
-    private void showCrashReports() {
-        LinearLayout page = page("DIAGNÓSTICO", "Relatórios de erro do app",
-                "Erros capturados no aparelho dos clientes, mais recentes primeiro.", "Mais");
-        final TextView status = ui.body(page, "Carregando relatórios...");
-        final LinearLayout list = new LinearLayout(act);
-        list.setOrientation(LinearLayout.VERTICAL);
-        page.addView(list);
-        new Thread(() -> {
-            try {
-                JSONArray reports = getArray("/rest/v1/app_crash_reports?select=app_version,"
-                        + "build_code,exception_type,exception_message,created_at"
-                        + "&order=created_at.desc&limit=100");
-                act.runOnUiThread(() -> {
-                    if (reports.length() == 0) {
-                        status.setText("Nenhum erro registrado. Bom sinal.");
-                        return;
-                    }
-                    status.setText(reports.length() + " relatório(s)");
-                    for (int i = 0; i < reports.length(); i++) {
-                        JSONObject report = reports.optJSONObject(i);
-                        if (report == null) continue;
-                        LinearLayout card = ui.card();
-                        ui.cardTitle(card, "Versão " + report.optString("app_version")
-                                + " · build " + report.optInt("build_code"));
-                        ui.body(card, dateTime(report.optString("created_at")) + "\n"
-                                + report.optString("exception_type") + "\n"
-                                + report.optString("exception_message"));
-                        list.addView(card);
-                    }
-                });
-            } catch (Exception e) {
-                act.runOnUiThread(() -> status.setText(
-                        "Não foi possível carregar os relatórios de erro."));
-            }
-        }).start();
-    }
-
-    // ---------- item 11: exportar CSV ----------
-
-    private void exportCsv() {
-        Toast.makeText(act, "Gerando relatório...", Toast.LENGTH_SHORT).show();
-        new Thread(() -> {
-            try {
-                JSONArray loans = getArray("/rest/v1/loans?select=id,user_id,principal,total_amount,"
-                        + "status,requested_at,first_due_date&order=requested_at.desc&limit=1000");
-                StringBuilder csv = new StringBuilder(
-                        "emprestimo;cliente;principal;total;situacao;solicitado;vencimento\n");
-                for (int i = 0; i < loans.length(); i++) {
-                    JSONObject loan = loans.getJSONObject(i);
-                    csv.append(csvCell(loan.optString("id"))).append(';')
-                            .append(csvCell(loan.optString("user_id"))).append(';')
-                            .append(String.format(Locale.US, "%.2f", loan.optDouble("principal", 0))).append(';')
-                            .append(String.format(Locale.US, "%.2f", loan.optDouble("total_amount", 0))).append(';')
-                            .append(csvCell(statusPt(loan.optString("status")))).append(';')
-                            .append(dateTime(loan.optString("requested_at"))).append(';')
-                            .append(dateOnly(loan.optString("first_due_date"))).append('\n');
-                }
-                Intent share = new Intent(Intent.ACTION_SEND);
-                share.setType("text/csv");
-                share.putExtra(Intent.EXTRA_SUBJECT, "CrediFlow - relatório de empréstimos");
-                share.putExtra(Intent.EXTRA_TEXT, csv.toString());
-                act.runOnUiThread(() -> act.startActivity(
-                        Intent.createChooser(share, "Exportar relatório CSV")));
-            } catch (Exception e) {
-                act.runOnUiThread(() -> Toast.makeText(act,
-                        "Não foi possível gerar o relatório.", Toast.LENGTH_LONG).show());
-            }
-        }).start();
+                : shown + " cliente(s) · " + AdminCapital.money(openTotal) + " em aberto");
     }
 
     // ---------- utilidades (item 9: pt-BR) ----------
 
-    private LinearLayout page(String eyebrow, String title, String subtitle,
+    LinearLayout page(String eyebrow, String title, String subtitle,
                               final String currentTab) {
         final LinearLayout root = ui.page();
         ui.back(root, () -> showAdminHome());
@@ -988,89 +557,5 @@ public class AdminExtra {
             }
         });
         return root;
-    }
-
-    private JSONArray getArray(String path) throws Exception {
-        Api.Resp resp = Api.get(path, act.accessToken);
-        if (resp == null || !resp.ok() || resp.array() == null) {
-            throw new Exception(resp != null ? resp.errorMessage() : "sem resposta");
-        }
-        return resp.array();
-    }
-
-    static String money(double value) {
-        return NumberFormat.getCurrencyInstance(PT).format(value);
-    }
-
-    static String dateTime(String iso) {
-        long time = parseDate(iso);
-        if (time <= 0) return iso == null ? "" : iso;
-        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy HH:mm", PT);
-        format.setTimeZone(TimeZone.getDefault());
-        return format.format(new Date(time));
-    }
-
-    static String dateOnly(String iso) {
-        long time = parseDate(iso);
-        if (time <= 0) return iso == null ? "" : iso;
-        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy", PT);
-        format.setTimeZone(TimeZone.getDefault());
-        return format.format(new Date(time));
-    }
-
-    static long parseDate(String iso) {
-        if (iso == null || iso.isEmpty()) return 0;
-        String[] patterns = {"yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ssXXX",
-                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd"};
-        for (String pattern : patterns) {
-            try {
-                SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
-                if (pattern.endsWith("'Z'")) format.setTimeZone(TimeZone.getTimeZone("UTC"));
-                Date parsed = format.parse(iso);
-                if (parsed != null) return parsed.getTime();
-            } catch (Exception ignored) {
-            }
-        }
-        return 0;
-    }
-
-    private static long startOfToday() {
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.HOUR_OF_DAY, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        return calendar.getTimeInMillis();
-    }
-
-    private static String waitText(String iso) {
-        long time = parseDate(iso);
-        if (time <= 0) return "agora";
-        long minutes = Math.max(0, (System.currentTimeMillis() - time) / 60000);
-        if (minutes < 1) return "agora";
-        if (minutes < 60) return "há " + minutes + " min";
-        long hours = minutes / 60;
-        if (hours < 24) return "há " + hours + " h";
-        return "há " + (hours / 24) + " dia(s)";
-    }
-
-    static String statusPt(String status) {
-        if (status == null) return "";
-        switch (status) {
-            case "active": return "Ativo";
-            case "late": return "Atrasado";
-            case "pending": return "Pendente";
-            case "approved": return "Aprovado";
-            case "rejected": return "Rejeitado";
-            case "paid": return "Pago";
-            case "requested": return "Solicitado";
-            case "under_review": return "Em análise";
-            default: return status;
-        }
-    }
-
-    private static String csvCell(String value) {
-        if (value == null) return "";
-        return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 }

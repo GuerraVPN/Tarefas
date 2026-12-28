@@ -3,50 +3,38 @@
 .source "D8$$SyntheticClass"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/View$OnClickListener;
 
 
 # instance fields
 .field public final synthetic f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
-.field public final synthetic f$1:Lorg/json/JSONArray;
-
-.field public final synthetic f$2:Landroid/widget/TextView;
-
-.field public final synthetic f$3:Landroid/widget/LinearLayout;
+.field public final synthetic f$1:Ljava/lang/String;
 
 
 # direct methods
-.method public synthetic constructor <init>(Lbr/com/guerravpn/crediflow/AdminExtra;Lorg/json/JSONArray;Landroid/widget/TextView;Landroid/widget/LinearLayout;)V
-    .registers 5
+.method public synthetic constructor <init>(Lbr/com/guerravpn/crediflow/AdminExtra;Ljava/lang/String;)V
+    .registers 3
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     iput-object p1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
-    iput-object p2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$1:Lorg/json/JSONArray;
-
-    iput-object p3, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$2:Landroid/widget/TextView;
-
-    iput-object p4, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$3:Landroid/widget/LinearLayout;
+    iput-object p2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$1:Ljava/lang/String;
 
     return-void
 .end method
 
 
 # virtual methods
-.method public final run()V
-    .registers 5
+.method public final onClick(Landroid/view/View;)V
+    .registers 4
 
     iget-object v0, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$0:Lbr/com/guerravpn/crediflow/AdminExtra;
 
-    iget-object v1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$1:Lorg/json/JSONArray;
+    iget-object v1, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$1:Ljava/lang/String;
 
-    iget-object v2, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$2:Landroid/widget/TextView;
-
-    iget-object v3, p0, Lbr/com/guerravpn/crediflow/AdminExtra$$ExternalSyntheticLambda2;->f$3:Landroid/widget/LinearLayout;
-
-    invoke-virtual {v0, v1, v2, v3}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$showCrashReports$44$br-com-guerravpn-crediflow-AdminExtra(Lorg/json/JSONArray;Landroid/widget/TextView;Landroid/widget/LinearLayout;)V
+    invoke-virtual {v0, v1, p1}, Lbr/com/guerravpn/crediflow/AdminExtra;->lambda$renderClients$24$br-com-guerravpn-crediflow-AdminExtra(Ljava/lang/String;Landroid/view/View;)V
 
     return-void
 .end method
