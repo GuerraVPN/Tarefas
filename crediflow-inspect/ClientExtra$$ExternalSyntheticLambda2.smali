@@ -3,44 +3,50 @@
 .source "D8$$SyntheticClass"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # instance fields
-.field public final synthetic f$0:Ljava/lang/String;
+.field public final synthetic f$0:Lbr/com/guerravpn/crediflow/MainActivityV06;
 
-.field public final synthetic f$1:Ljava/lang/String;
+.field public final synthetic f$1:D
 
-.field public final synthetic f$2:Lbr/com/guerravpn/crediflow/MainActivityV06;
+.field public final synthetic f$2:I
+
+.field public final synthetic f$3:Landroid/widget/TextView;
 
 
 # direct methods
-.method public synthetic constructor <init>(Ljava/lang/String;Ljava/lang/String;Lbr/com/guerravpn/crediflow/MainActivityV06;)V
-    .registers 4
+.method public synthetic constructor <init>(Lbr/com/guerravpn/crediflow/MainActivityV06;DILandroid/widget/TextView;)V
+    .registers 6
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    iput-object p1, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$0:Ljava/lang/String;
+    iput-object p1, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$0:Lbr/com/guerravpn/crediflow/MainActivityV06;
 
-    iput-object p2, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$1:Ljava/lang/String;
+    iput-wide p2, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$1:D
 
-    iput-object p3, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$2:Lbr/com/guerravpn/crediflow/MainActivityV06;
+    iput p4, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$2:I
+
+    iput-object p5, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$3:Landroid/widget/TextView;
 
     return-void
 .end method
 
 
 # virtual methods
-.method public final onClick(Landroid/view/View;)V
-    .registers 5
+.method public final run()V
+    .registers 6
 
-    iget-object v0, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$0:Ljava/lang/String;
+    iget-object v0, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$0:Lbr/com/guerravpn/crediflow/MainActivityV06;
 
-    iget-object v1, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$1:Ljava/lang/String;
+    iget-wide v1, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$1:D
 
-    iget-object v2, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$2:Lbr/com/guerravpn/crediflow/MainActivityV06;
+    iget v3, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$2:I
 
-    invoke-static {v0, v1, v2, p1}, Lbr/com/guerravpn/crediflow/ClientExtra;->lambda$injectBottomNav$6(Ljava/lang/String;Ljava/lang/String;Lbr/com/guerravpn/crediflow/MainActivityV06;Landroid/view/View;)V
+    iget-object v4, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda2;->f$3:Landroid/widget/TextView;
+
+    invoke-static {v0, v1, v2, v3, v4}, Lbr/com/guerravpn/crediflow/ClientExtra;->lambda$showSimulate$11(Lbr/com/guerravpn/crediflow/MainActivityV06;DILandroid/widget/TextView;)V
 
     return-void
 .end method

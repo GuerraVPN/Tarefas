@@ -46,7 +46,7 @@
 
     iget-object v3, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda3;->f$3:Lbr/com/guerravpn/crediflow/MainActivityV06;
 
-    invoke-static {v0, v1, v2, v3, p1}, Lbr/com/guerravpn/crediflow/ClientExtra;->lambda$showSimulate$10(Landroid/widget/EditText;Landroid/widget/EditText;Landroid/widget/TextView;Lbr/com/guerravpn/crediflow/MainActivityV06;Landroid/view/View;)V
+    invoke-static {v0, v1, v2, v3, p1}, Lbr/com/guerravpn/crediflow/ClientExtra;->lambda$showSimulate$12(Landroid/widget/EditText;Landroid/widget/EditText;Landroid/widget/TextView;Lbr/com/guerravpn/crediflow/MainActivityV06;Landroid/view/View;)V
 
     return-void
 .end method
