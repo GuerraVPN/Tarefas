@@ -1,6 +1,7 @@
 .class public final Lbr/com/guerravpn/crediflow/LoanPaymentAction;
 .super Ljava/lang/Object;
 .implements Landroid/view/View$OnClickListener;
+.implements Landroid/content/DialogInterface$OnClickListener;
 
 .field private final a:Lbr/com/guerravpn/crediflow/MainActivityV06;
 .field private final b:Lorg/json/JSONObject;
@@ -22,8 +23,25 @@
     return-void
 .end method
 
+.method public onClick(Landroid/content/DialogInterface;I)V
+    .locals 3
+    iget-object v0, p0, Lbr/com/guerravpn/crediflow/LoanPaymentAction;->a:Lbr/com/guerravpn/crediflow/MainActivityV06;
+    iget-object v1, p0, Lbr/com/guerravpn/crediflow/LoanPaymentAction;->b:Lorg/json/JSONObject;
+    if-eqz v1, :done
+    const-string v1, "id"
+    iget-object v2, p0, Lbr/com/guerravpn/crediflow/LoanPaymentAction;->b:Lorg/json/JSONObject;
+    invoke-virtual {v2, v1}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    new-instance v2, Lbr/com/guerravpn/crediflow/EarlyPaymentUi;
+    invoke-direct {v2, v0, v1}, Lbr/com/guerravpn/crediflow/EarlyPaymentUi;-><init>(Lbr/com/guerravpn/crediflow/MainActivityV06;Ljava/lang/String;)V
+    iput-object v2, v0, Lbr/com/guerravpn/crediflow/MainActivityV06;->earlyPaymentUi:Lbr/com/guerravpn/crediflow/EarlyPaymentUi;
+    invoke-virtual {v2}, Lbr/com/guerravpn/crediflow/EarlyPaymentUi;->show()V
+:done
+    return-void
+.end method
+
 .method public onClick(Landroid/view/View;)V
-    .locals 12
+    .locals 13
     iget-object v0, p0, Lbr/com/guerravpn/crediflow/LoanPaymentAction;->a:Lbr/com/guerravpn/crediflow/MainActivityV06;
     iget-object v1, p0, Lbr/com/guerravpn/crediflow/LoanPaymentAction;->b:Lorg/json/JSONObject;
     if-eqz v1, :bulk
@@ -44,6 +62,7 @@
     const/4 v4, 0x0
     const-wide/16 v5, 0x0
     const-string v7, ""
+    const/4 v12, 0x0
 
 :scan
     invoke-virtual {v2}, Lorg/json/JSONArray;->length()I
@@ -75,6 +94,7 @@
     const-string v9, "id"
     invoke-virtual {v8, v9}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
     move-result-object v7
+    move-object v12, v8
 :next
     add-int/lit8 v4, v4, 0x1
     goto :scan
@@ -107,15 +127,19 @@
     move-result-object v5
     invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     move-result-object v5
-    const-string v6, "\n\nHá mais de um empréstimo ativo ou em atraso. A quitação é feita individualmente para manter cada comprovante vinculado ao empréstimo correto."
+    const-string v6, "\n\nHá mais de um empréstimo ativo ou em atraso. Cada quitação usa um comprovante vinculado ao empréstimo. Toque em Pagar o primeiro para começar e repita o Pagar todos até quitar todos."
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     move-result-object v5
     invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v5
     invoke-virtual {v4, v5}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+    new-instance v5, Lbr/com/guerravpn/crediflow/LoanPaymentAction;
+    invoke-direct {v5, v0, v12}, Lbr/com/guerravpn/crediflow/LoanPaymentAction;-><init>(Lbr/com/guerravpn/crediflow/MainActivityV06;Lorg/json/JSONObject;)V
+    const-string v6, "Pagar o primeiro"
+    invoke-virtual {v4, v6, v5}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
     const-string v5, "Fechar"
     const/4 v6, 0x0
-    invoke-virtual {v4, v5, v6}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+    invoke-virtual {v4, v5, v6}, Landroid/app/AlertDialog$Builder;->setNegativeButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
     invoke-virtual {v4}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
     return-void
 

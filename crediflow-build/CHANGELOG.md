@@ -5,11 +5,32 @@ desta pasta, montado pelo workflow
 `.github/workflows/crediflow-beta199-fix-build.yml`.
 Cada versão nova ganha uma entrada aqui, da mais recente para a mais antiga.
 
+## 1.9.13 (build 203) — VerifyError + Pagar todos
+
+Branch: `crediflow-1.9.13-fix` · Patch: `patch_beta113.py`
+(base + patch 1.9.5 + patch 1.9.13). **Não publicada** — aguardando
+revisão, teste no aparelho e autorização para assinar/publicar.
+
+- **Crash da 1.9.12 corrigido (VerifyError):** no envio do comprovante,
+  o label `:submit_done` era alvo de `goto` e caía em cima do
+  `move-result-object` original, então o ART rejeitava a classe
+  `EarlyPaymentUi` inteira — "Calcular saldo" e "Pagar antecipado"
+  fechavam o app (confirmado pelos crash reports da 1.9.12). O patch
+  agora consome o `move-result-object v3` original na substituição.
+- **QA novo:** `qa_smali_branch_targets.py` varre todos os smali e
+  falha o build se algum branch mirar `move-result*`/`move-exception`.
+- **Botão "Pagar todos"** na home, logo abaixo de "Solicitar
+  empréstimo": sem empréstimos ativos, aviso; com um, abre a quitação
+  integral; com vários, mostra o saldo total e começa pelo primeiro
+  (um comprovante por empréstimo, repetir até quitar todos).
+- **Versão consistente:** `versionCode 203` / `versionName 1.9.13`,
+  updater `CURRENT=203`, crash report identificando 1.9.13/build 203.
+
 ## 1.9.12 (build 202) — estabilização
 
 Branch: `crediflow-1.9.12-fix` · Patch: `patch_beta112.py`
-(base + patch 1.9.5 + patch 1.9.12). **Não publicada** — aguardando
-revisão, teste no aparelho e autorização para assinar/publicar.
+(base + patch 1.9.5 + patch 1.9.12). Testada no aparelho: crash VerifyError ao abrir pagamento (corrigido
+na 1.9.13); crash reporter entregou os relatórios.
 
 Correções em relação à 1.9.11 (auditoria de 2026-12-28):
 

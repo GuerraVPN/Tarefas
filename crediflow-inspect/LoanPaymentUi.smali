@@ -82,7 +82,7 @@
     new-instance v0, Lbr/com/guerravpn/crediflow/LoanPaymentAction;
     invoke-direct {v0, p0}, Lbr/com/guerravpn/crediflow/LoanPaymentAction;-><init>(Lbr/com/guerravpn/crediflow/MainActivityV06;)V
     iget-object v1, p0, Lbr/com/guerravpn/crediflow/MainActivityV06;->u:Lbr/com/guerravpn/crediflow/Ui;
-    const-string v2, "Pagar todos os empréstimos"
+    const-string v2, "Pagar todos"
     invoke-virtual {v1, v2, v0}, Lbr/com/guerravpn/crediflow/Ui;->primary(Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/Button;
     move-result-object v2
     invoke-virtual {p1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
