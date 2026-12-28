@@ -78,6 +78,7 @@ public class ClientExtra {
 
     /** Item 12: mensagem/versão mínima do manifesto, checado fora da UI. */
     public static void injectHome(final MainActivityV06 act, final LinearLayout root) {
+        checkLimitExcess(act, root);
         new Thread(() -> {
             try {
                 Api.Resp resp = Api.get("/functions/v1/crediflow-center?manifest=1"
@@ -119,6 +120,67 @@ public class ClientExtra {
         }).start();
     }
 
+
+    /**
+     * Excesso em vermelho na home do cliente: o limite está em
+     * credit_limits.limit_amount (mesma fonte da home) e o comprometido é a
+     * soma do principal dos empréstimos active/late. Sem limite conhecido ou
+     * sem excesso, nada aparece.
+     */
+    private static void checkLimitExcess(final MainActivityV06 act,
+                                         final LinearLayout root) {
+        new Thread(() -> {
+            try {
+                if (act.userId == null || act.userId.isEmpty()) return;
+                Api.Resp limitResp = Api.get("/rest/v1/credit_limits?select=limit_amount"
+                        + "&user_id=eq." + act.userId + "&active=eq.true&limit=1",
+                        act.accessToken);
+                if (limitResp == null || !limitResp.ok() || limitResp.array() == null
+                        || limitResp.array().length() == 0) return;
+                JSONObject limitRow = limitResp.array().optJSONObject(0);
+                if (limitRow == null || limitRow.isNull("limit_amount")) return;
+                final double limit = limitRow.optDouble("limit_amount", 0);
+                if (limit <= 0) return;
+                Api.Resp loansResp = Api.get("/rest/v1/loans?select=principal,status"
+                        + "&user_id=eq." + act.userId + "&limit=200", act.accessToken);
+                if (loansResp == null || !loansResp.ok() || loansResp.array() == null) return;
+                double committed = 0;
+                JSONArray loans = loansResp.array();
+                for (int i = 0; i < loans.length(); i++) {
+                    JSONObject loan = loans.optJSONObject(i);
+                    if (loan == null) continue;
+                    String status = loan.optString("status");
+                    if ("active".equals(status) || "late".equals(status)) {
+                        committed += loan.optDouble("principal", 0);
+                    }
+                }
+                if (committed <= limit + 0.005) return;
+                final double committedFinal = committed;
+                act.runOnUiThread(() -> {
+                    try {
+                        Ui ui = act.u != null ? act.u : new Ui(act);
+                        LinearLayout card = ui.card();
+                        ui.cardTitle(card, "Acima do limite");
+                        TextView warning = new TextView(act);
+                        warning.setText("Limite " + money(limit) + " · pegou "
+                                + money(committedFinal - limit)
+                                + " a mais (comprometido " + money(committedFinal) + ")");
+                        warning.setTextColor(android.graphics.Color.rgb(255, 70, 70));
+                        warning.setTextSize(16);
+                        warning.setTypeface(null, android.graphics.Typeface.BOLD);
+                        card.addView(warning);
+                        ui.body(card, "Você está acima do limite aprovado. "
+                                + "Novos empréstimos podem ficar bloqueados até "
+                                + "regularizar.");
+                        root.addView(card, Math.min(2, root.getChildCount()));
+                    } catch (Exception ignored) {
+                    }
+                });
+            } catch (Exception ignored) {
+                // Sem internet/limite: home segue normal.
+            }
+        }).start();
+    }
 
     // ---------- barra de abas inferior (mockup: Início/Empréstimos/Simular/Perfil) ----------
 
