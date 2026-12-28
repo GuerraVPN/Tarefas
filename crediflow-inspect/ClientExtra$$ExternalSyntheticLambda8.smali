@@ -1,0 +1,40 @@
+.class public final synthetic Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda8;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Landroid/view/View$OnClickListener;
+
+
+# instance fields
+.field public final synthetic f$0:[Z
+
+.field public final synthetic f$1:Landroid/widget/EditText;
+
+
+# direct methods
+.method public synthetic constructor <init>([ZLandroid/widget/EditText;)V
+    .registers 3
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda8;->f$0:[Z
+
+    iput-object p2, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda8;->f$1:Landroid/widget/EditText;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onClick(Landroid/view/View;)V
+    .registers 4
+
+    iget-object v0, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda8;->f$0:[Z
+
+    iget-object v1, p0, Lbr/com/guerravpn/crediflow/ClientExtra$$ExternalSyntheticLambda8;->f$1:Landroid/widget/EditText;
+
+    invoke-static {v0, v1, p1}, Lbr/com/guerravpn/crediflow/ClientExtra;->lambda$injectLogin$1([ZLandroid/widget/EditText;Landroid/view/View;)V
+
+    return-void
+.end method

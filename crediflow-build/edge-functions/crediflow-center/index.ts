@@ -11,19 +11,48 @@ const CHANNEL = "beta";
 const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,OPTIONS", "access-control-allow-headers": "content-type" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 
+// Item 12 (2.0.1): versão mínima e mensagem ao cliente vivem em app_config
+// (editável pelo admin, leitura pública via RLS) e são mescladas ao manifesto.
+// Qualquer falha aqui cai para os valores do manifest.json — a tela de
+// atualização nunca quebra por causa da config.
+const loadAppConfig = async () => {
+  try {
+    const base = Deno.env.get("SUPABASE_URL");
+    const anon = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!base || !anon) return null;
+    const r = await fetch(`${base}/rest/v1/app_config?select=minimum_version_code,client_message&id=eq.true`, {
+      headers: { apikey: anon, authorization: `Bearer ${anon}` },
+      cache: "no-store",
+    });
+    if (!r.ok) return null;
+    const rows = await r.json();
+    return Array.isArray(rows) && rows.length ? rows[0] : null;
+  } catch {
+    return null;
+  }
+};
+
 const loadManifest = async () => {
-  const r = await fetch(MANIFEST_URL, { cache: "no-store" });
+  const [r, config] = await Promise.all([
+    fetch(MANIFEST_URL, { cache: "no-store" }),
+    loadAppConfig(),
+  ]);
   if (!r.ok) throw new Error(`manifest_http_${r.status}`);
   const d = await r.json();
   const versionCode = Number(d?.versionCode || 0);
   if (!versionCode || !d?.downloadUrl) throw new Error("manifest_invalid");
+  const configMinimum = Number(config?.minimum_version_code || 0);
   return {
     app: "CrediFlow",
     channel: String(d.channel || CHANNEL),
     versionCode,
     versionName: String(d.versionName || ""),
     mandatory: Boolean(d.mandatory),
-    minimumSupportedVersionCode: Number(d.minimumSupportedVersionCode || 190),
+    minimumSupportedVersionCode: configMinimum > 0
+      ? configMinimum
+      : Number(d.minimumSupportedVersionCode || 190),
+    message: config?.client_message ? String(config.client_message)
+      : (d.message ? String(d.message) : null),
     changelog: Array.isArray(d.changelog) ? d.changelog.map(String) : [],
     sha256: d.sha256 ? String(d.sha256) : null,
     size: d.size ? Number(d.size) : null,
