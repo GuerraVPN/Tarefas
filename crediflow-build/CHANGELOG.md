@@ -5,6 +5,49 @@ desta pasta, montado pelo workflow
 `.github/workflows/crediflow-beta199-fix-build.yml`.
 Cada versão nova ganha uma entrada aqui, da mais recente para a mais antiga.
 
+## 2.0.1 (build 206) — atualização no app + painel ADM novo
+
+Branch: `crediflow-2.0.1-fix` · Patch: `patch_201.py`
+(base + patch 1.9.5 + patch 2.0.1). **Não publicada** — aguardando
+revisão, teste no aparelho, assinatura e upload manual do APK.
+
+- **Atualização dentro do app, sem Chrome:** botão "Baixar e atualizar"
+  baixa o APK do manifesto com barrinha de progresso, confere o SHA-256
+  e, em 100%, chama o instalador do Android. Autorização de instalar
+  pedida uma vez, com retorno automático ao fluxo. Erros (internet,
+  espaço, SHA divergente) com mensagem e tentar de novo.
+- **Painel ADM no visual aprovado:** resumo financeiro (a receber,
+  vencendo em 7 dias, atrasado, recebido no mês, comprovantes
+  pendentes), fila de comprovantes só pendentes agrupada por
+  comprovante com "Confirmar todos", clientes com busca/filtros,
+  detalhe e histórico do cliente, relatórios de erro do app e
+  exportar CSV. Datas/valores pt-BR nas telas novas.
+- **Telas do cliente:** suporte no WhatsApp no perfil, ajuda no login
+  (mostrar senha, recuperação pelo suporte), mensagem para clientes e
+  versão mínima vindas do manifesto, versão da tela inicial corrigida.
+- **Backend (auditoria ADM):** parcial que atinge a quitação de hoje
+  quita, ledger na quitação integral, confirmar todos, resumo no
+  servidor, versão mínima/mensagem e inventário de funções — detalhes
+  e estado de deploy no relatório da versão. Item
+  `register_partial_payment` fora, a pedido de Yuri.
+- **Versão consistente:** `versionCode 206` / `versionName 2.0.1`,
+  updater `CURRENT=206`, crash report 2.0.1/build 206.
+- **Revisão pré-publicação (pedidos de Yuri):** barra de abas inferior
+  também no ADM (Início, Comprovantes, Clientes, Mais; atual em verde;
+  Início/voltar agora chamam `AdminUi.show()`, não a home do cliente);
+  **capital total** definido pelo admin (`app_config.capital_total` +
+  RPCs `admin_capital_status`/`admin_set_capital_total`/
+  `admin_set_client_limit`, só admin) com verificação ao alterar limite
+  — se passar do capital, diálogo com capital/comprometido/disponível/
+  falta e "Salvar mesmo assim" explícito, sem bloquear de vez;
+  **excesso em vermelho** ("Limite R$ X · pegou R$ Y a mais") na lista/
+  detalhe de clientes do ADM e card na home do cliente, pelo principal
+  comprometido; ideias ADM: vencendo hoje/amanhã e total a receber hoje
+  no resumo (`admin-summary` v2), atalho WhatsApp na fila de
+  comprovantes, em atrasados e no detalhe. Capital nasce não definido
+  (sem teto até Yuri definir no app); teto vale via RPC nova, fluxos
+  legados de limite não passam pela verificação.
+
 ## 2.0.0 (build 205) — OFICIAL
 
 Branch: `crediflow-2.0.0-oficial` · Patch: `patch_200.py`
