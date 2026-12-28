@@ -88,3 +88,59 @@
     invoke-virtual {p1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
     return-void
 .end method
+
+# 1.9.14: no dia do vencimento (ou atrasado) o botão fica VERDE e escrito
+# só "Pagar"; antes do vencimento mantém "Pagar antecipado" (outline).
+.method public static addPayButton(Lbr/com/guerravpn/crediflow/MainActivityV06;Landroid/widget/LinearLayout;Lorg/json/JSONObject;Landroid/view/View$OnClickListener;)V
+    .locals 8
+    iget-object v0, p0, Lbr/com/guerravpn/crediflow/MainActivityV06;->u:Lbr/com/guerravpn/crediflow/Ui;
+    const-string v1, "status"
+    invoke-virtual {p2, v1}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    const-string v2, "late"
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v1
+    if-nez v1, :due
+    const-string v1, "first_due_date"
+    const-string v2, ""
+    invoke-virtual {p2, v1, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+    move-result v2
+    const/16 v3, 0xa
+    if-lt v2, v3, :early
+    const/4 v2, 0x0
+    const/16 v3, 0xa
+    invoke-virtual {v1, v2, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+    move-result-object v1
+    new-instance v2, Ljava/text/SimpleDateFormat;
+    const-string v3, "yyyy-MM-dd"
+    sget-object v4, Ljava/util/Locale;->US:Ljava/util/Locale;
+    invoke-direct {v2, v3, v4}, Ljava/text/SimpleDateFormat;-><init>(Ljava/lang/String;Ljava/util/Locale;)V
+    new-instance v3, Ljava/util/Date;
+    invoke-direct {v3}, Ljava/util/Date;-><init>()V
+    invoke-virtual {v2, v3}, Ljava/text/DateFormat;->format(Ljava/util/Date;)Ljava/lang/String;
+    move-result-object v2
+    invoke-virtual {v2, v1}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
+    move-result v1
+    if-ltz v1, :early
+
+:due
+    const-string v1, "Pagar"
+    invoke-virtual {v0, v1, p3}, Lbr/com/guerravpn/crediflow/Ui;->primary(Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/Button;
+    move-result-object v1
+    sget v2, Lbr/com/guerravpn/crediflow/Ui;->GREEN:I
+    const/16 v3, 0x16
+    invoke-virtual {v0, v2, v3}, Lbr/com/guerravpn/crediflow/Ui;->bg(II)Landroid/graphics/drawable/GradientDrawable;
+    move-result-object v2
+    invoke-virtual {v1, v2}, Landroid/widget/Button;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {p1, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    return-void
+
+:early
+    const-string v1, "Pagar antecipado"
+    invoke-virtual {v0, v1, p3}, Lbr/com/guerravpn/crediflow/Ui;->outline(Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/widget/Button;
+    move-result-object v1
+    invoke-virtual {p1, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    return-void
+.end method

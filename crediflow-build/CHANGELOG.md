@@ -5,6 +5,34 @@ desta pasta, montado pelo workflow
 `.github/workflows/crediflow-beta199-fix-build.yml`.
 Cada versão nova ganha uma entrada aqui, da mais recente para a mais antiga.
 
+## 1.9.14 (build 204) — fórmula de quitação + Pagar todos único
+
+Branch: `crediflow-1.9.14-fix` · Patch: `patch_beta114.py`
+(base + patch 1.9.5 + patch 1.9.14). **Não publicada** — aguardando
+revisão, teste no aparelho e autorização para assinar/publicar.
+Edge Functions de quitação deployadas (info v5, submit v7).
+
+- **Fórmula única de quitação antecipada:** principal + taxa de excesso
+  integral + juros proporcionais aos dias corridos − já pago, nunca
+  acima do total do vencimento. Antes o servidor fazia
+  `(total − pago) + taxa`, duplicando a taxa e sem desconto de dias
+  (total R$ 174,79 → quote R$ 181,10; correto em 28/12: R$ 166,40).
+- **Calcular saldo** só mostra quanto continua devendo após pagar o
+  valor digitado hoje ("Saldo restante após pagar R$ X hoje: R$ Y"),
+  usando o quote do servidor; não abre a tela de pagamento.
+- **Pagar todos = um pagamento só:** um Pix e um comprovante quitando
+  todos os empréstimos ativos/atrasados pelo total de quitação de hoje;
+  o servidor vincula o mesmo comprovante a cada empréstimo.
+- **Botão no vencimento:** no dia do vencimento (ou atrasado), o botão
+  fica verde e escrito só "Pagar"; antes, "Pagar antecipado".
+- **Tela de atualização:** rótulo "Instalada" corrigido (estava preso
+  em 1.9.5/build 195) e mecanismo de manifesto novo — a
+  `crediflow-center` passa a ler o `manifest.json` publicado em
+  `app/releases` (antes hardcoded em 1.9.4/build 194, sem download).
+  Falta deploy da função + publicar APK/manifest.json (ver relatório).
+- **Versão consistente:** `versionCode 204` / `versionName 1.9.14`,
+  updater `CURRENT=204`, crash report identificando 1.9.14/build 204.
+
 ## 1.9.13 (build 203) — VerifyError + Pagar todos
 
 Branch: `crediflow-1.9.13-fix` · Patch: `patch_beta113.py`
