@@ -612,6 +612,20 @@ _admin.write_text(_ad, encoding='utf-8')
 if 'AdminExtra;->inject' not in _admin.read_text(encoding='utf-8'):
     raise SystemExit('AdminExtra injection was not written')
 
+# Revisão 2.0.1: abas ADM, capital/limites (RPCs admin_*), excesso em
+# vermelho e vencendo hoje/amanhã — marcadores obrigatórios nos helpers
+# copiados (definição, não só chamada).
+_admin_extra = (main.parent / 'AdminExtra.smali').read_text(encoding='utf-8')
+for _marker in ['admin_capital_status', 'admin_set_capital_total',
+                'admin_set_client_limit', 'needsConfirmation',
+                'Salvar mesmo assim', 'AdminUi;->show()V',
+                'dueTodayAmount', 'wa.me/']:
+    if _marker not in _admin_extra:
+        raise SystemExit('AdminExtra marker missing: ' + _marker)
+_client_extra = (main.parent / 'ClientExtra.smali').read_text(encoding='utf-8')
+if 'credit_limits?select=limit_amount' not in _client_extra:
+    raise SystemExit('ClientExtra limit-excess marker missing')
+
 # Cliente: suporte no perfil, ajuda no login, aviso/versão mínima na home,
 # versão da tela inicial consistente (estava "1.9 · build 19").
 _main_text = main.read_text(encoding='utf-8')
