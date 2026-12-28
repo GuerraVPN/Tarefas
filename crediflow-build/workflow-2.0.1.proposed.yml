@@ -13,8 +13,10 @@ on:
       - 'crediflow-inspect/LoanPaymentAction.smali'
       - 'crediflow-inspect/UpdateBridge.smali'
       - 'crediflow-inspect/AdminExtra*.smali'
+      - 'crediflow-inspect/AdminCapital*.smali'
       - 'crediflow-inspect/ClientExtra*.smali'
       - 'crediflow-inspect/AdminExtra.java'
+      - 'crediflow-inspect/AdminCapital.java'
       - 'crediflow-inspect/ClientExtra.java'
       - 'crediflow-build/qa_smali_branch_targets.py'
   workflow_dispatch:
@@ -34,8 +36,10 @@ on:
       - 'crediflow-inspect/LoanPaymentAction.smali'
       - 'crediflow-inspect/UpdateBridge.smali'
       - 'crediflow-inspect/AdminExtra*.smali'
+      - 'crediflow-inspect/AdminCapital*.smali'
       - 'crediflow-inspect/ClientExtra*.smali'
       - 'crediflow-inspect/AdminExtra.java'
+      - 'crediflow-inspect/AdminCapital.java'
       - 'crediflow-inspect/ClientExtra.java'
       - 'crediflow-build/qa_smali_branch_targets.py'
 
@@ -106,10 +110,12 @@ jobs:
           ADMIN=$(find /tmp/app -name AdminUi.smali | head -1)
           grep -Fq 'AdminExtra;->inject' "$ADMIN" || { echo 'FAIL: admin panel extra'; exit 1; }
           ADMINX=$(find /tmp/app -name AdminExtra.smali | head -1)
-          grep -Fq 'admin_capital_status' "$ADMINX" || { echo 'FAIL: capital status RPC'; exit 1; }
-          grep -Fq 'admin_set_capital_total' "$ADMINX" || { echo 'FAIL: set capital RPC'; exit 1; }
-          grep -Fq 'admin_set_client_limit' "$ADMINX" || { echo 'FAIL: set client limit RPC'; exit 1; }
-          grep -Fq 'needsConfirmation' "$ADMINX" || { echo 'FAIL: limit confirmation dialog'; exit 1; }
+          ADMINCAP=$(find /tmp/app -name AdminCapital.smali | head -1)
+          test -n "$ADMINCAP" || { echo 'FAIL: AdminCapital missing'; exit 1; }
+          grep -Fq 'admin_capital_status' "$ADMINCAP" || { echo 'FAIL: capital status RPC'; exit 1; }
+          grep -Fq 'admin_set_capital_total' "$ADMINCAP" || { echo 'FAIL: set capital RPC'; exit 1; }
+          grep -Fq 'admin_set_client_limit' "$ADMINCAP" || { echo 'FAIL: set client limit RPC'; exit 1; }
+          grep -Fq 'needsConfirmation' "$ADMINCAP" || { echo 'FAIL: limit confirmation dialog'; exit 1; }
           grep -Fq 'AdminUi;->show()V' "$ADMINX" || { echo 'FAIL: admin tabs home'; exit 1; }
           grep -Fq 'dueTodayAmount' "$ADMINX" || { echo 'FAIL: due today alert'; exit 1; }
           CLIENTX=$(find /tmp/app -name ClientExtra.smali | head -1)
