@@ -5,6 +5,42 @@ desta pasta, montado pelo workflow
 `.github/workflows/crediflow-beta199-fix-build.yml`.
 Cada versão nova ganha uma entrada aqui, da mais recente para a mais antiga.
 
+## 2.0.0 (build 205) — OFICIAL
+
+Branch: `crediflow-2.0.0-oficial` · Patch: `patch_200.py`
+(base + patch 1.9.5 + patch 2.0.0). Versão oficial que consolida o
+trabalho das 1.9.12–1.9.14 (mesmo conteúdo da 1.9.14, versionCode 205
+para instalar por cima). Publicação: APK assinado + `manifest.json`
+na branch `app/releases`; a tela de atualização lê esse manifesto via
+`crediflow-center` (sem versão hardcoded).
+
+Desde a 1.9.11 entrou:
+
+- **Crashes corrigidos:** amortização/pagamento antecipado registram de
+  verdade (sobrecarga `amount` gravada no `Api.smali`), VerifyError da
+  tela de pagamento eliminado (branch não mira mais `move-result*`,
+  com QA automático dessa varredura) e crash reporter funcional
+  (envio em segundo plano após o login, apaga só após HTTP ok).
+- **Amortização de volta** por empréstimo, com valor com vírgula
+  ("21,90") funcionando.
+- **Fórmula de quitação antecipada:** principal + taxa de excesso
+  integral + juros proporcionais aos dias corridos − já pago, nunca
+  acima do total do vencimento (antes a taxa era duplicada e não
+  havia desconto de dias: total R$ 174,79 → quote R$ 181,10; correto
+  R$ 166,40 no exemplo). Edge Functions info v5 / submit v7.
+- **Calcular saldo** só mostra quanto continua devendo após pagar o
+  valor digitado hoje, usando o quote do servidor.
+- **Pagar todos = um pagamento só:** um Pix e um comprovante quitando
+  todos os empréstimos ativos/atrasados pelo total de quitação de
+  hoje; botão na home abaixo de "Solicitar empréstimo".
+- **Botão no vencimento:** verde e escrito só "Pagar" no dia do
+  vencimento (ou atrasado); antes, "Pagar antecipado".
+- **Tela de atualização:** sempre aponta para a versão mais atual
+  publicada (`manifest.json` em `app/releases` via `crediflow-center`),
+  com download; rótulo "Instalada" consistente.
+- **Versão consistente:** `versionCode 205` / `versionName 2.0.0`,
+  updater `CURRENT=205`, crash report identificando 2.0.0/build 205.
+
 ## 1.9.14 (build 204) — fórmula de quitação + Pagar todos único
 
 Branch: `crediflow-1.9.14-fix` · Patch: `patch_beta114.py`
