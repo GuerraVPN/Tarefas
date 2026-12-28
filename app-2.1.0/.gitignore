@@ -1,0 +1,4 @@
+build/
+api-config.txt
+src/br/com/guerravpn/crediflow/app/Config.java
+*.apk
