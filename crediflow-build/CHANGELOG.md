@@ -1,0 +1,66 @@
+# CrediFlow — histórico de versões (app Android)
+
+O app é um APK base remendado via smali pelos scripts `patch_beta*.py`
+desta pasta, montado pelo workflow
+`.github/workflows/crediflow-beta199-fix-build.yml`.
+Cada versão nova ganha uma entrada aqui, da mais recente para a mais antiga.
+
+## 1.9.12 (build 202) — estabilização
+
+Branch: `crediflow-1.9.12-fix` · Patch: `patch_beta112.py`
+(base + patch 1.9.5 + patch 1.9.12). **Não publicada** — aguardando
+revisão, teste no aparelho e autorização para assinar/publicar.
+
+Correções em relação à 1.9.11 (auditoria de 2026-12-28):
+
+- **Amortização registra de verdade:** o patch agora grava o `Api.smali`
+  com a sobrecarga `clientEarlyPayoffSubmit(..., amount)`. Na 1.9.11 ela
+  era montada em memória e descartada — o envio do comprovante chamava um
+  método inexistente (crash / pagamento não registrado).
+- **Botão de amortização de volta:** `LoanPaymentUi.add(...)` reinjetado
+  por empréstimo, no mesmo ponto da 1.9.6 estável. O botão enganoso
+  "Pagar todos" continua removido.
+- **Clique da amortização corrigido:** registrador de `total_amount` não
+  é mais sobrescrito antes do `optDouble`; o `replace(",", ".")` agora usa
+  o resultado (`move-result-object`), então "21,90" funciona.
+- **QA do build sem falso positivo:** a checagem exige a **definição** do
+  método em `Api.smali` (antes encontrava só a chamada), confere a injeção
+  do botão, o `replace` e o crash reporter.
+- **Crash reporter funcional:** envio em thread de fundo, aguardando o
+  token de login (até ~30s), e o relatório local só é apagado após
+  resposta HTTP ok (`Api$Resp.ok()`).
+- **Versão consistente:** `versionCode 202` / `versionName 1.9.12` no
+  APK, updater `CURRENT=202` com falha de build se não casar, e relatório
+  de crash identificando 1.9.12/build 202.
+- **Publicação travada por padrão:** push/PR geram só QA + APK unsigned.
+  Assinar e publicar em `app/releases` só via `workflow_dispatch` com
+  `publish=true`, após aprovação.
+
+Pendências conhecidas (backend, fora desta versão): fórmula única de
+quitação (possível taxa duplicada), ledger também na quitação integral e
+chave de idempotência no envio — propostas no PR, sem alteração no
+Supabase.
+
+## 1.9.11 (build 201) — investigação (não distribuir)
+
+Branch: `crediflow-beta199-fix-build` · Patch: `patch_beta110.py`.
+Fluxo de pagamento integral preservado, amortização isolada e crash
+reporter persistente — mas com os defeitos listados na 1.9.12 acima
+(método de envio não gravado, botão ausente, QA com falso positivo,
+crash reporter sem entrega). Não deve ser distribuída como está.
+
+## 1.9.10 (build 200) / 1.9.9 / 1.9.8
+
+Versões associadas aos relatos de crash em pagamento antecipado,
+amortização e abertura. Patches `patch_beta198.py`/`patch_beta199.py`
+não fazem parte da linha atual de build.
+
+## 1.9.6 (build 196) — última considerada estável
+
+Patch: `patch_beta196.py`. Controles de pagamento por empréstimo
+(amortização + "Pagar todos") injetados na home.
+
+## 1.9.5 (build 195)
+
+Patch: `patch_beta195.py`. Updater interno e base de versão sobre o APK
+base pré-compilado (`base.part00…07`).
