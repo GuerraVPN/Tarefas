@@ -1,21 +1,21 @@
 {
   "app": "CrediFlow",
   "changelog": [
-    "Versão 2.1.0 — aplicativo refeito do zero",
-    "Notificações de solicitação, comprovante e vencimento",
-    "Histórico de pagamentos do cliente",
-    "Relatório do mês e Quem cobrar no painel ADM",
-    "Foto de perfil, logo nova e tema claro/escuro",
-    "Simular sem erro de limite; erro só ao solicitar",
-    "Atualização dentro do app com barrinha de progresso"
+    "Versão 2.2.0 — painel ADM simplificado: Início, Empréstimos, Clientes e Empresa",
+    "Bancos parceiros cadastrados uma vez, com usado e restante automáticos",
+    "Sobrando e disponível para limites só do capital próprio",
+    "Solicitar acima do limite com taxa de 4% só sobre o excesso novo",
+    "Pesquisa de empréstimos por data e valor de principal, no ADM e no cliente",
+    "Origem do dinheiro, gráfico de pizza, score, assinatura na tela e metas",
+    "Meu cadastro buscando no servidor e diálogos nos temas claro e escuro"
   ],
   "channel": "beta",
-  "downloadUrl": "https://raw.githubusercontent.com/GuerraVPN/Tarefas/app/releases/downloads/CrediFlow%202.1.0.apk",
+  "downloadUrl": "https://raw.githubusercontent.com/GuerraVPN/Tarefas/app/releases/downloads/CrediFlow%202.2.0.apk",
   "mandatory": false,
   "minimumSupportedVersionCode": 190,
   "published": true,
-  "sha256": "cc6e2385d20781826ab6f8020b66269eba2a7099b1372b230da4477e80e82bf7",
-  "size": 98799,
-  "versionCode": 210,
-  "versionName": "2.1.0"
+  "sha256": "c101d9e1e627171f8a13948671d5ba9ca31bff593a58bf8980d9ecfb04f65887",
+  "size": 143855,
+  "versionCode": 220,
+  "versionName": "2.2.0"
 }
